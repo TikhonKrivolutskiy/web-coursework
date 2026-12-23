@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="База данных книг: формирование массива, просмотр, добавление, поиск, сортировка и удаление записей"
+    />
+    <link rel="stylesheet" href="./index.css" />
+    <title>База данных «Книга» — Вариант №9</title>
+  </head>
+  <body class="body">
+    <main class="main">
+      <section class="books">
+        <header class="books__header">
+          <div>
+            <h1 class="books__title">База данных «Книга»</h1>
+            <p class="books__subtitle">
+              Курсовая работа по дисциплине «Web-программирование» · Вариант №9
+            </p>
+          </div>
+          <div class="books__header-actions">
+            <button type="button" class="books__button books__button_type_secondary" id="btn-demo">
+              Демо-данные
+            </button>
+            <button type="button" class="books__button books__button_type_danger" id="btn-clear">
+              Очистить БД
+            </button>
+          </div>
+        </header>
+
+        <div class="books__panels">
+          <form class="books__panel books__panel_wide" id="book-form" novalidate>
+            <h2 class="books__panel-title" id="book-form-title">Добавление книги</h2>
+
+            <fieldset class="books__batch books__panel_hidden" id="batch-menu">
+              <div class="books__batch-controls">
+                <div class="books__field">
+                  <label class="books__label" for="batch-size">Добавление нескольких книг</label>
+                  <input
+                    class="books__input"
+                    id="batch-size"
+                    type="number"
+                    min="1"
+                    max="99"
+                    value="3"
+                  />
+                </div>
+
+                <button
+                  class="books__button books__button_type_secondary"
+                  type="button"
+                  id="batch-start"
+                >
+                  Ввести заданное количество
+                </button>
+                <button
+                  class="books__button books__button_type_secondary books__panel_hidden"
+                  type="button"
+                  id="batch-cancel"
+                >
+                  Отменить ввод
+                </button>
+              </div>
+
+              <p class="books__batch-status" id="batch-status">
+                Механизм ввода: заранее заданное количество объектов
+              </p>
+            </fieldset>
+
+            <fieldset class="books__grid" id="book-fields">
+              <div class="books__field">
+                <label class="books__label" for="book-title">Название</label>
+                <input
+                  class="books__input"
+                  id="book-title"
+                  name="title"
+                  type="text"
+                  placeholder="Мастер и Маргарита"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="book-author-last">Фамилия автора</label>
+                <input
+                  class="books__input"
+                  id="book-author-last"
+                  name="authorLast"
+                  type="text"
+                  placeholder="Булгаков"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="book-author-first">Имя автора</label>
+                <input
+                  class="books__input"
+                  id="book-author-first"
+                  name="authorFirst"
+                  type="text"
+                  placeholder="Михаил"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="book-year">Год выхода</label>
+                <input
+                  class="books__input"
+                  id="book-year"
+                  name="year"
+                  type="number"
+                  min="1400"
+                  max="2100"
+                  placeholder="1967"
+                />
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="book-publisher">Издательство</label>
+                <input
+                  class="books__input"
+                  id="book-publisher"
+                  name="publisher"
+                  type="text"
+                  placeholder="Москва"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="book-cost">Себестоимость, ₽</label>
+                <input
+                  class="books__input"
+                  id="book-cost"
+                  name="costPrice"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="320"
+                />
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="book-price">Цена, ₽</label>
+                <input
+                  class="books__input"
+                  id="book-price"
+                  name="price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="680"
+                />
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="book-profit">Прибыль, ₽ (авто)</label>
+                <input
+                  class="books__input books__input_readonly"
+                  id="book-profit"
+                  name="profitPreview"
+                  type="text"
+                  value="0.00 ₽"
+                  readonly
+                />
+              </div>
+            </fieldset>
+
+            <p class="books__error" id="form-error" aria-live="polite"></p>
+
+            <div class="books__actions">
+              <button class="books__submit" type="submit" id="book-submit">
+                Добавить в базу
+              </button>
+              <button
+                class="books__button books__button_type_secondary"
+                type="button"
+                id="batch-toggle"
+              >
+                Добавить несколько
+              </button>
+              <button
+                class="books__button books__button_type_secondary"
+                type="button"
+                id="book-reset"
+              >
+                Очистить форму
+              </button>
+            </div>
+          </form>
+
+          <form class="books__panel" id="search-form">
+            <h2 class="books__panel-title">Поиск по свойству</h2>
+            <div class="books__panel-stack">
+              <div class="books__field">
+                <label class="books__label" for="search-field">Свойство</label>
+                <select class="books__input" id="search-field"></select>
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="search-operator">Условие</label>
+                <select class="books__input" id="search-operator">
+                  <option value="contains">Содержит</option>
+                  <option value="equals">Равно (=)</option>
+                  <option value="gte">Не менее (&ge;)</option>
+                  <option value="lte">Не более (&le;)</option>
+                </select>
+              </div>
+              <div class="books__field">
+                <label class="books__label" for="search-value">Значение</label>
+                <input
+                  class="books__input"
+                  id="search-value"
+                  type="text"
+                  placeholder="Например, Булгаков"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+            <div class="books__actions">
+              <button class="books__submit" type="submit">Найти</button>
+              <button
+                class="books__button books__button_type_secondary"
+                type="button"
+                id="search-reset"
+              >
+                Сбросить
+              </button>
+            </div>
+          </form>
+
+          <form class="books__panel" id="sort-form">
+            <h2 class="books__panel-title">Сортировка</h2>
+            <div class="books__panel-stack">
+              <div class="books__field">
+                <label class="books__label" for="sort-field">Свойство</label>
+                <select class="books__input" id="sort-field"></select>
+              </div>
+              <div class="books__field">
+                <p class="books__label" id="sort-dir-label">Порядок</p>
+                <div class="books__radio-group" role="radiogroup" aria-labelledby="sort-dir-label">
+                  <label class="books__radio-option">
+                    <input
+                      class="books__radio"
+                      type="radio"
+                      name="sortDir"
+                      value="asc"
+                      checked
+                    />
+                    По возрастанию
+                  </label>
+                  <label class="books__radio-option">
+                    <input
+                      class="books__radio"
+                      type="radio"
+                      name="sortDir"
+                      value="desc"
+                    />
+                    По убыванию
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="books__actions">
+              <button class="books__submit" type="submit">Упорядочить</button>
+              <button
+                class="books__button books__button_type_secondary"
+                type="button"
+                id="sort-reset"
+              >
+                Сбросить
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="books__toolbar">
+          <div class="books__toolbar-left">
+            <label class="books__select-all">
+              <input type="checkbox" id="select-all-checkbox" />
+              Выбрать все
+            </label>
+            <p class="books__badge" id="list-status">Показаны все записи</p>
+          </div>
+          <button
+            class="books__button books__button_type_danger"
+            type="button"
+            id="delete-selected"
+            disabled
+          >
+            Удалить выбранные (<output id="selected-count">0</output>)
+          </button>
+        </div>
+
+        <ul class="books__list" id="book-list"></ul>
+        <p class="books__empty" id="book-empty" hidden>
+          Список пуст. Добавьте книгу, сформируйте новый массив или измените условия поиска.
+        </p>
+
+        <div class="books__summary" id="books-summary">
+          <p>Записей: <strong id="sum-count">0</strong></p>
+          <p>Себестоимость: <strong id="sum-cost">0.00 ₽</strong></p>
+          <p>Цена: <strong id="sum-price">0.00 ₽</strong></p>
+          <p>Общая прибыль: <strong id="sum-profit">0.00 ₽</strong></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Выполнил: Криволуцкий Т.Р. 8К44</p>
+    </footer>
+
+    <template id="book-template">
+      <li class="books__list-item">
+        <article class="books__card">
+          <header class="books__card-head">
+            <input class="books__checkbox" type="checkbox" aria-label="Выбрать книгу" />
+            <div class="books__card-title-wrap">
+              <h3 class="books__card-title"></h3>
+              <p class="books__card-author"></p>
+            </div>
+            <div class="books__card-actions">
+              <button
+                class="books__item-button books__item-button_type_edit"
+                type="button"
+                aria-label="Изменить"
+                title="Изменить"
+              ></button>
+              <button
+                class="books__item-button books__item-button_type_duplicate"
+                type="button"
+                aria-label="Копировать"
+                title="Копировать"
+              ></button>
+              <button
+                class="books__item-button books__item-button_type_delete"
+                type="button"
+                aria-label="Удалить"
+                title="Удалить"
+              ></button>
+            </div>
+          </header>
+
+          <dl class="books__specs">
+            <div class="books__spec">
+              <dt class="books__spec-label">Год выхода</dt>
+              <dd class="books__spec-value" data-key="year"></dd>
+            </div>
+            <div class="books__spec">
+              <dt class="books__spec-label">Издательство</dt>
+              <dd class="books__spec-value" data-key="publisher"></dd>
+            </div>
+            <div class="books__spec">
+              <dt class="books__spec-label">Себестоимость</dt>
+              <dd class="books__spec-value" data-key="costPrice"></dd>
+            </div>
+            <div class="books__spec">
+              <dt class="books__spec-label">Цена</dt>
+              <dd class="books__spec-value" data-key="price"></dd>
+            </div>
+            <div class="books__spec">
+              <dt class="books__spec-label">Прибыль</dt>
+              <dd class="books__spec-value" data-key="profit"></dd>
+            </div>
+          </dl>
+        </article>
+      </li>
+    </template>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
